@@ -8,10 +8,10 @@ img,svg{display:block}ol,ul{list-style:none;padding:0}h1,h2,h3{font-weight:400;f
 :focus-visible{outline:3px solid var(--cobalt);outline-offset:3px;border-radius:8px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .grain{position:fixed;inset:0;background:url(/img/grain.png) 0 0/160px;pointer-events:none;z-index:90;opacity:.85}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:4px 24px 0;border-radius:16px;font:800 18px/1 var(--local);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:transform .12s,box-shadow .12s;white-space:nowrap}
-.btn:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}.btn:disabled{opacity:.55;cursor:default}
-.mari{background:var(--mari)}.btn.ink{background:var(--ink);color:var(--cream)}.btn.cream{background:var(--cream)}.wide{width:100%}
-.lnk{padding:12px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:4px 24px 0;border-radius:16px;font:800 18px/1 var(--local);border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);transition:translate .12s,box-shadow .12s;white-space:nowrap}
+.btn:active{translate:0 5px!important;box-shadow:0 0 0 var(--ink)}.btn:disabled{opacity:.55;cursor:default}
+.mari{background:var(--mari)}.btn.ink{background:var(--ink);color:var(--cream)}.btn.cream{background:var(--cream)}.wide{display:flex;width:100%}
+.dp .lnk{display:block;margin:10px auto 0}.lnk{padding:12px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
 .burst{position:relative;display:grid;place-items:center;text-align:center;font:800 17px/1.05 var(--local)}.burst svg{width:100%}.burst>div{position:absolute}
 .trim{position:relative;z-index:3;border-block:3px solid var(--ink)}.trim.flip{transform:scaleY(-1)}
 
@@ -72,7 +72,7 @@ img,svg{display:block}ol,ul{list-style:none;padding:0}h1,h2,h3{font-weight:400;f
 .peep{position:absolute;right:-6%;top:2%;font:400 30px/1 var(--disp);color:var(--lime);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;opacity:0;z-index:4;white-space:nowrap}
 .puffs i{position:absolute;left:2%;bottom:17%;width:34px;height:34px;border-radius:50%;background:var(--cream);z-index:-1;animation:puff 1.100s infinite linear}.puffs i:nth-child(2){animation-delay:-.4s}.puffs i:nth-child(3){animation-delay:-.75s}
 @keyframes puff{from{transform:translate(20px,0) scale(.3);opacity:1}to{transform:translate(-110px,-34px) scale(1.500);opacity:0}}
-.pp{position:absolute}.pp img{height:min(20svh,170px);filter:drop-shadow(0 6px 0 #2a071455)}.pp1{left:-2%;top:47%}.pp1 img{transform:rotate(-22deg)}.pp2{right:-5%;top:36%}.pp2 img{transform:rotate(19deg)}.pp3{left:3%;top:68%;display:none}
+.pp{position:absolute}.pp img{height:min(18svh,155px);filter:drop-shadow(0 6px 0 #2a071455)}.pp1{left:-3%;top:36%}.pp1 img{transform:rotate(-22deg)}.pp2{right:-5%;top:36%}.pp2 img{transform:rotate(19deg)}.pp3{left:2%;top:58%}.pp3 img{transform:rotate(-9deg)}
 .hero .burst{position:absolute;right:2%;bottom:calc(118px + 9svh);width:min(33vw,150px);z-index:3;transform:rotate(9deg)}.price b{display:block;font:800 30px/1 var(--local)}
 .road{position:absolute;inset:auto 0 0;height:calc(92px + 8svh);background:var(--ink);z-index:1}.road::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(90deg,var(--mari) 0 26px,var(--cream) 26px 52px)}
 .h-foot{position:absolute;inset:auto 0 0;z-index:4;padding:0 16px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--cream);max-width:1180px;margin:auto}.h-foot p{font-weight:600;font-size:15.500px;line-height:1.3}.h-foot .btn{padding-inline:16px;border-color:var(--cream);box-shadow:none;color:var(--ink);font-size:17px}
@@ -122,6 +122,8 @@ img,svg{display:block}ol,ul{list-style:none;padding:0}h1,h2,h3{font-weight:400;f
 .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.35,1.350,.5,1)}.flipped .flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border:4px solid var(--ink);border-radius:30px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 0 var(--ink)}
 .back{transform:rotateY(180deg);background:var(--cream);padding:24px 22px 96px;overflow:auto}
+/* Safari ignores backface-visibility on scrolling faces, so swap them by hand mid-flip */
+.front,.back{transition:visibility 0s .2s}.back,.flipped .front{visibility:hidden}.flipped .back{visibility:visible}
 .ground{position:absolute;inset:0}
 .front{display:flex;flex-direction:column}
 .c-head{position:relative;padding:16px 18px 0;z-index:2;pointer-events:none}.c-head h3{font-size:min(19vw,82px);line-height:.8;color:var(--cream);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;filter:drop-shadow(0 4px 0 var(--ink))}.c-head h3 span{display:block;width:fit-content}.c-head h3 span+span{margin-left:auto}
@@ -200,12 +202,14 @@ dialog{border:0;padding:0;background:none;color:inherit;max-width:none;max-heigh
 .fr .c-head h3{font-size:72px}.fr .c-blue .c-head h3{font-size:64px}
 @media(max-width:438px){.ssheet{padding-inline:0}.ssheet header,.ssheet>h2,.fr figcaption{padding-inline:16px}.grid{grid-template-columns:100%}.fr-in{width:100%}}
 
-@media(max-height:700px) and (max-width:899px){.h-title{margin-top:2px}.h-hi{font-size:15.500svh}.h-en{font-size:10.500svh}.h-drive{width:26svh;margin-left:-13svh}.hero .burst{width:104px}.price b{font-size:23px}.hero .burst{font-size:14px}.h-foot p{font-size:14px}.h-foot .btn{font-size:16px;padding-inline:13px}.c-price span{font-size:13px}.c-foot{padding-bottom:84px}.c-head h3,.c-blue .c-head h3{font-size:60px}.stamp{padding:12px}.c-pouch{margin-top:-46px}.st-in h3{font-size:28px}}
+/* phones with the browser bars showing */
+@media(max-height:800px) and (max-width:899px){.h-hi{font-size:18svh}.h-en{font-size:11.500svh}.h-drive{width:27svh;margin-left:-13.500svh}.stack .card{height:calc(100svh - var(--hh) - 100px);min-height:440px}}
+@media(max-height:700px) and (max-width:899px){.h-title{margin-top:2px}.h-hi{font-size:15.500svh}.h-en{font-size:10.500svh}.h-drive{width:26svh;margin-left:-13svh}.hero .burst{width:104px}.price b{font-size:23px}.hero .burst{font-size:14px}.h-foot p{font-size:14px}.h-foot .btn{font-size:16px;padding-inline:13px}.c-price span{font-size:13px}.c-foot{padding-bottom:84px}.c-head h3,.c-blue .c-head h3{font-size:54px}.stack .back{padding-top:12px}.stack .back dl{margin-top:4px}.stack .back dt{margin-top:4px;padding-top:6px}.stack .veg{margin-top:4px}.rubber{font-size:27px;padding:8px 10px 5px;top:38%}.stamp{padding:12px}.c-pouch{margin-top:-46px}.st-in h3{font-size:28px}}
 @media(min-width:900px){
 :root{--hh:117px}
 .pb-msg{font-size:16px}
 .h-title{position:absolute;left:4vw;top:calc(var(--hh) + 6svh);justify-items:start;margin:0}.h-hi{font-size:min(25vw,43svh)}.h-en{font-size:min(16.500vw,28svh);margin-left:.35em}.h-hi,.h-en{-webkit-text-stroke-width:16px}
-.h-drive{left:73%;width:min(33vw,50svh);margin-left:max(-16.500vw,-25svh);bottom:calc(20px + 6svh)}.hero .burst{width:190px;right:4vw;bottom:24svh}.price b{font-size:42px}.pp img{height:26svh}.pp1{left:47%;top:20%}.pp2{right:2%;top:19%}.pp3{display:block;left:51%;top:60%}.pp3 img{transform:rotate(12deg)}
+.h-drive{left:73%;width:min(33vw,50svh);margin-left:max(-16.500vw,-25svh);bottom:calc(20px + 6svh)}.hero .burst{width:190px;right:4vw;bottom:24svh}.price b{font-size:42px}.pp img{height:26svh}.pp1{left:47%;top:20%}.pp2{right:2%;top:19%}.pp3{left:51%;top:60%}.pp3 img{transform:rotate(12deg)}
 .road{height:120px}.h-foot{justify-content:flex-start;gap:30px;padding:0 4vw 24px;max-width:none}.h-foot p{font-size:18px}
 .next{left:auto;right:4vw;bottom:8vh;width:430px}.hud{left:4vw;right:auto;text-align:left}.hud{top:calc(var(--hh) + 24px)}.hud b{line-height:1.3}.foot h2{font-size:112px}.m-auto img{width:104px;left:-68px}
 .stack{max-width:1240px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.slot{position:static;margin:0}.card{height:660px}.c-head h3{font-size:min(6.300vw,84px)}.c-blue .c-head h3{font-size:min(5.500vw,74px)}.c-pouch::before{width:min(24vw,310px)}

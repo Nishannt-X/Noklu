@@ -51,12 +51,12 @@ export function ProgressBar({ orders, hit, open, onToggle, cart = 0, onCart }) {
       </ol>}
     </div>)
 }
-/** What the auto is carrying: goes up when the jelly lands, not when the button is tapped. */
+/** What the auto is carrying: goes up when the box lands, not when the button is tapped. */
 function useLoaded(cart) {
   const [n, set] = useState(cart)
   useEffect(() => {
     if (calm) return set(cart)
-    const go = () => set(cart), up = cart > n, t = setTimeout(go, up ? 1700 : 0)
+    const go = () => set(cart), up = cart > n, t = setTimeout(go, up ? 3400 : 0)
     if (up) addEventListener('cart-land', go)
     return () => { clearTimeout(t); removeEventListener('cart-land', go) }
   }, [cart])

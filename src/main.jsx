@@ -45,7 +45,11 @@ function Site() {
     return () => { gsap.ticker.remove(t); l.destroy(); setLenis(null) }
   }, [])
   useEffect(() => { document.documentElement.style.overflow = splash ? 'hidden' : ''; if (splash) scrollTo(0, 0) }, [splash])
-  useEffect(() => { document.fonts.ready.then(() => ScrollTrigger.refresh()) }, [])
+  // late fonts and photos change the page height, so re-measure whenever it does
+  useEffect(() => {
+    let t, h = 0; const o = new ResizeObserver(() => { const n = document.documentElement.scrollHeight; if (n !== h) { h = n; clearTimeout(t); t = setTimeout(() => ScrollTrigger.refresh(), 200) } })
+    o.observe(document.body); return () => { clearTimeout(t); o.disconnect() }
+  }, [])
   return <>
     <Header />
     <main><Hero ready={ready} /><Trim /><Route /><Trim flip /><Products /><Trim /><Dare /></main>
@@ -62,4 +66,5 @@ function App() {
   useEffect(() => { const f = () => { set(location.hash); if (location.hash.startsWith('#/')) scrollTo(0, 0) }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f) }, [])
   return <Store>{h === '#/states' ? <StatesSheet /> : <Site />}</Store>
 }
-createRoot(document.getElementById('root')).render(<App />)
+const el = document.getElementById('root')
+;(el._root ||= createRoot(el)).render(<App />)

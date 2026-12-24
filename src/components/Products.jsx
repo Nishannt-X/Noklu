@@ -4,8 +4,8 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { PRICE, PRODUCTS, inr } from '../data/content.js'
 import { useStore } from '../store.jsx'
-import { calm } from '../lib.js'
-import { fling, openPouch } from '../launch.js'
+import { calm, jiggle } from '../lib.js'
+import { packBox } from '../launch.js'
 import { Tick } from './Art.jsx'
 
 // Card grounds are redrawn from each pack's own pattern
@@ -17,27 +17,24 @@ const Ground = ({ id }) => (
   </defs><rect width="100%" height="100%" fill={`url(#g-${id})`} /></svg>)
 
 export function ProductCard({ p, qty = 0, flipped, soldOut, onAdd, onFlip }) {
-  const pouch = useRef(), [told, setTold] = useState(false)
+  const pouch = useRef(), card = useRef(), [told, setTold] = useState(false)
   const fx = useRef(null)
   useEffect(() => () => fx.current?.end(), [])
-  const add = (n, e) => {
-    const b = e.currentTarget.getBoundingClientRect()
+  const add = n => {
     onAdd?.(n)
-    if (n < 0 || calm || !onAdd || !pouch.current?.naturalWidth) return
-    // no pouch on the back of the card, so the jelly leaves from the button
-    if (flipped) return fling(p.id, b.left + b.width / 2, b.top, 56)
-    // tapping + again mid-air just throws another jelly
-    if (fx.current) return fx.current.again()
-    gsap.killTweensOf(pouch.current); gsap.set(pouch.current, { clearProps: 'transform' })
-    fx.current = openPouch(pouch.current, p.id, () => { fx.current = null })
+    if (n < 0 || calm || !onAdd) return
+    jiggle(pouch.current)
+    // tapping + again while a box is packing sends one that is already shut
+    if (fx.current) return packBox(card.current, null, true)
+    fx.current = packBox(card.current, () => { fx.current = null })
   }
   const cta = soldOut
     ? <button className="btn cream wide" onClick={() => setTold(true)} disabled={told}>{told ? 'Done, we’ll shout' : 'Tell me when it’s back'}</button>
     : qty > 0
-      ? <div className="added"><span><Tick /> In your box</span><div className="step"><button onClick={e => add(-1, e)} aria-label="One less">−</button><b aria-live="polite"><span key={qty}>{qty}</span></b><button onClick={e => add(1, e)} aria-label="One more">+</button></div></div>
-      : <button className="btn mari wide" onClick={e => add(1, e)}>Pre-order {inr(PRICE)}</button>
+      ? <div className="added"><span><Tick /> In your box</span><div className="step"><button onClick={() => add(-1)} aria-label="One less">−</button><b aria-live="polite"><span key={qty}>{qty}</span></b><button onClick={() => add(1)} aria-label="One more">+</button></div></div>
+      : <button className="btn mari wide" onClick={() => add(1)}>Pre-order {inr(PRICE)}</button>
   return (
-    <article className={`card c-${p.id}${flipped ? ' flipped' : ''}${soldOut ? ' sold' : ''}${qty ? ' has' : ''}`}>
+    <article className={`card c-${p.id}${flipped ? ' flipped' : ''}${soldOut ? ' sold' : ''}${qty ? ' has' : ''}`} ref={card}>
       <div className="flip">
         <div className="face front" inert={!!flipped}>
           <Ground id={p.id} />

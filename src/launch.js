@@ -1,84 +1,68 @@
 import gsap from 'gsap'
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin'
-import { jiggle } from './lib.js'
 gsap.registerPlugin(MotionPathPlugin)
 
-export const JELLY = { orange: ['#FF8A00', '#F0420F'], blue: ['#8A5BE8', '#5B2FC4'], pink: ['#FF5FA8', '#E3127E'] }
-const CUT = 12.2 // % of the pouch photo taken up by the cap
+const INK = '#2A0714', SIX = ['orange', 'blue', 'pink', 'orange', 'blue', 'pink']
 const el = (cls, parent, html = '') => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; parent.append(e); return e }
-const blob = id => `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 5C72 3 93 16 94 42 96 72 84 95 52 95 20 96 5 78 6 48 7 20 26 7 50 5Z" fill="${JELLY[id][0]}" stroke="#2A0714" stroke-width="6"/><path d="M14 62C20 82 34 89 52 88 74 88 86 74 87 52 78 68 62 74 46 73 32 73 22 69 14 62Z" fill="${JELLY[id][1]}" opacity=".75"/><path d="M24 40C26 27 34 20 46 18" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/><circle cx="62" cy="19" r="4.500" fill="#fff" opacity=".9"/></svg>`
+const svg = s => `<svg viewBox="0 0 160 130" aria-hidden="true" stroke="${INK}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`
+const BACK = svg('<path d="M18 50 30 26H130L142 50Z" fill="#F2B56B"/><path d="M16 48H144V74H16Z" fill="#5B1140"/>')
+const FRONT = svg(`<path d="M14 52H146V120Q146 126 140 126H20Q14 126 14 120Z" fill="#FF4F9A"/><path d="M14 112H146" stroke="#FFC21A" stroke-width="7" stroke-linecap="butt"/><path d="M14 52H146V120Q146 126 140 126H20Q14 126 14 120Z" fill="none"/>
+  <rect x="34" y="62" width="92" height="40" rx="9" fill="#FFF3DC" stroke-width="4"/>
+  <path class="bx-l" d="M14 44H80V54H14Z" fill="#FFC21A"/><path class="bx-r" d="M80 44H146V54H80Z" fill="#FFC21A"/>`)
 
-/** The jelly drops into the open back: rear squashes, nose lifts, then it all settles. */
-function land(cart, id, first) {
-  if (first) {
-    dispatchEvent(new Event('cart-land'))
-    gsap.killTweensOf('.hd .ca-body,.hd .ca-gate')
-    gsap.timeline().to('.hd .ca-body', { svgOrigin: '21 56', rotate: -13, duration: .1, ease: 'power2.out' }).to('.hd .ca-body', { rotate: 0, duration: 1, ease: 'elastic.out(1.2,.3)' })
-    gsap.fromTo('.hd .ca-gate', { svgOrigin: '4 41', rotate: 38 }, { rotate: 0, duration: 1.1, ease: 'elastic.out(1.4,.25)' })
-  }
-  const r = cart.getBoundingClientRect()
-  for (let i = 0; i < (first ? 5 : 1); i++) {
-    const s = el('jl-drop', document.body); s.style.background = JELLY[id][i % 2]
-    gsap.set(s, { x: r.left + r.width / 2, y: r.top + r.height / 3 })
-    gsap.to(s, { x: `+=${gsap.utils.random(-34, 26)}`, duration: .5, ease: 'none' })
+/** The box drops into the open back: rear squashes, nose lifts, then it all settles. */
+function land(bed) {
+  dispatchEvent(new Event('cart-land'))
+  gsap.killTweensOf('.hd .ca-body,.hd .ca-gate')
+  gsap.timeline().to('.hd .ca-body', { svgOrigin: '21 56', rotate: -13, duration: .1, ease: 'power2.out' }).to('.hd .ca-body', { rotate: 0, duration: 1, ease: 'elastic.out(1.2,.3)' })
+  gsap.fromTo('.hd .ca-gate', { svgOrigin: '4 41', rotate: 38 }, { rotate: 0, duration: 1.1, ease: 'elastic.out(1.4,.25)' })
+  const r = bed.getBoundingClientRect()
+  for (let i = 0; i < 6; i++) {
+    const s = el('bx-dot', document.body); s.style.background = ['#FF8A00', '#8A5BE8', '#FF76B1'][i % 3]
+    gsap.set(s, { x: r.left + r.width / 2, y: r.top })
+    gsap.to(s, { x: `+=${gsap.utils.random(-38, 28)}`, duration: .5, ease: 'none' })
     gsap.timeline({ onComplete: () => s.remove() }).to(s, { y: '-=14', duration: .16, ease: 'power2.out' }).to(s, { y: '+=44', scale: .3, duration: .34, ease: 'power2.in' })
   }
 }
 
-/** Throws one jelly and its droplets from a screen point into the auto. */
-export function fling(id, x, y, size) {
-  const bed = document.querySelector('.hd .ca-bed'); if (!bed) return
-  const b = bed.getBoundingClientRect(), tx = b.left + b.width / 2, ty = b.top + b.height * .3
-  for (let i = 0; i < 6; i++) {
-    const w = i ? size * [.3, .22, .26, .16, .2][i - 1] : size, j = el('jl-fly', document.body, blob(id)), off = i ? gsap.utils.random(-22, 22) : 0
-    j.style.width = w + 'px'
-    gsap.set(j, { xPercent: -50, yPercent: -50, x, y })
-    // up out of the spout, over, then in through the open tailgate from the left
-    const path = [{ x, y }, { x: x - 14 + off, y: y - Math.min(110, Math.max(20, (y - ty) * .45)) + off }, { x: tx - 74, y: ty + 12 + off * .4 }, { x: tx, y: ty }]
-    gsap.timeline({ delay: i * .035, onComplete: () => { j.remove(); land(bed, id, !i) } })
-      .to(j, { motionPath: { path, curviness: 1.1 }, duration: .62, ease: 'power1.in' }, 0)
-      .to(j, { rotate: i ? 300 : 200, duration: .62, ease: 'none' }, 0)
-      .fromTo(j, { scaleX: .8, scaleY: 1.25 }, { scaleX: 1.15, scaleY: .9, duration: .16, ease: 'sine.inOut' }, 0)
-      .to(j, { scale: 15 / size, duration: .46, ease: 'power1.in' }, .16)
-  }
-}
-
 /**
- * Pre-order: squeeze the pouch, pop its cap, squirt the jelly into the auto, drop the cap back on.
- * Works on a stand-in over the real pouch so nothing is clipped by the card. Returns a cleanup.
+ * Pre-order: two of each pouch hop into one box, the box shuts, and the box goes into the cart.
+ * quick: a second tap while one is packing sends a box that is already shut. Returns a cleanup.
  */
-export function openPouch(img, id, done) {
-  const box = img.parentElement, r = box.getBoundingClientRect(), h = Math.min(r.height, 430), w = h * img.naturalWidth / img.naturalHeight
-  const root = el('jl', document.body), pack = el('jl-pack', root), jelly = el('jl-jelly', pack, blob(id)), size = w * .46
-  const part = clip => { const i = new Image(); i.src = img.src; i.alt = ''; i.style.clipPath = clip; pack.append(i); return i }
-  const body = part(`inset(${CUT}% 0 0 0)`), cap = part(`inset(0 0 ${100 - CUT}% 0)`)
-  gsap.set(root, { width: w, height: h })
-  gsap.set(pack, { transformOrigin: '50% 90%' })
-  gsap.set(cap, { transformOrigin: '50% 6%' })
-  gsap.set(jelly, { width: size, left: '50%', top: CUT + 2 + '%', xPercent: -50, yPercent: -100, scaleX: .3, scaleY: 0, transformOrigin: '50% 100%' })
-  const follow = () => { const q = box.getBoundingClientRect(); gsap.set(root, { x: q.left + (q.width - w) / 2, y: q.top + (q.height - h) / 2 }) }
-  follow(); gsap.ticker.add(follow); img.style.visibility = 'hidden'
-  const end = () => { gsap.ticker.remove(follow); tl.kill(); root.remove(); img.style.visibility = ''; done() }
-  const tl = gsap.timeline({ onComplete: () => { end(); jiggle(img) } })
-  // squeeze
-  tl.to(pack, { scaleX: 1.16, scaleY: .8, duration: .17, ease: 'power2.out' })
-    // cap off
-    .to(pack, { scaleX: .92, scaleY: 1.1, duration: .13, ease: 'power3.out' }, .17)
-    .to(cap, { y: -h * .52, duration: .42, ease: 'power2.out' }, .17)
-    .to(cap, { x: -w * .42, duration: .42, ease: 'none' }, .17)
-    .to(cap, { rotate: -540, duration: .84, ease: 'none' }, .17)
-    // jelly out
-    .to(jelly, { scaleX: .55, scaleY: 1.35, duration: .16, ease: 'power2.out' }, .2)
-    .to(jelly, { scaleX: 1.05, scaleY: 1, y: -h * .05, duration: .12, ease: 'sine.inOut' }, .36)
-    .to(pack, { scaleX: 1.1, scaleY: .88, duration: .12 }, .36)
-    .call(() => { const q = jelly.getBoundingClientRect(); jelly.remove(); fling(id, q.left + q.width / 2, q.top + q.height / 2, size) }, null, .48)
-    // kick back, a bit emptier
-    .to(pack, { scaleX: .9, scaleY: 1.04, rotate: -7, duration: .1, ease: 'power3.out' }, .48)
-    .to(pack, { scaleX: 1, scaleY: 1, rotate: 0, duration: .5, ease: 'elastic.out(1,.4)' }, .58)
-    // cap back on
-    .to(cap, { x: 0, duration: .42, ease: 'none' }, .59)
-    .to(cap, { y: 0, duration: .42, ease: 'power2.in' }, .59)
-    .set(cap, { rotate: 0 }, 1.01)
-    .to(pack, { scaleX: 1.07, scaleY: .92, duration: .07 }, 1.01)
-  return { end, again: () => { const q = body.getBoundingClientRect(); fling(id, q.left + q.width / 2, q.top + q.height * CUT / 100, size * .8) } }
+export function packBox(card, done, quick) {
+  const bed = document.querySelector('.hd .ca-bed'); if (!bed) { done?.(); return { end() {} } }
+  const root = el('bx', document.body), box = el('bx-in', root)
+  el('bx-lay', box, BACK)
+  const ps = SIX.map((id, i) => { const p = new Image(); p.src = `/img/${id}.webp`; p.alt = ''; p.className = 'bx-p'; box.append(p); gsap.set(p, { left: [17, 57, 97][i % 3] + (i > 2 ? 6 : 0), xPercent: 0, y: -190, x: [-46, 0, 46][i % 3], rotate: [-40, 14, 40][i % 3], scale: 1.25, opacity: 0 }); return p })
+  const front = el('bx-lay', box, FRONT), tag = el('bx-tag', box, '<b>0</b> of 6'), num = tag.firstChild
+  const l = front.querySelector('.bx-l'), r = front.querySelector('.bx-r')
+  const follow = () => { const q = card.getBoundingClientRect(), h = innerHeight; gsap.set(root, { x: q.left + q.width / 2 - 80, y: Math.min(h - 260, Math.max(250, q.top + q.height * .4)) }) }
+  follow(); gsap.ticker.add(follow)
+  const shut = () => { tag.innerHTML = '<b>6</b> pouches' }
+  let over = false
+  const end = () => { if (over) return; over = true; gsap.ticker.remove(follow); tl.kill(); root.remove(); done?.() }
+  const tl = gsap.timeline(), T = quick ? .22 : 1.72
+  tl.fromTo(box, { scale: 0, rotate: -14 }, { scale: 1, rotate: 0, duration: .34, ease: 'back.out(2)' }, 0)
+  if (quick) { shut(); ps.forEach(p => p.remove()) } else {
+    gsap.set(l, { svgOrigin: '14 52', rotate: -140 }); gsap.set(r, { svgOrigin: '146 52', rotate: 140 })
+    ps.forEach((p, i) => {
+      const t = .22 + i * .1 + (i > 2 ? .14 : 0)
+      tl.to(p, { opacity: 1, duration: .06 }, t).to(p, { x: 0, y: 0, rotate: [-7, 0, 7][i % 3], scale: 1, duration: .36, ease: 'power2.in' }, t)
+        .to(p, { y: -7, duration: .08, yoyo: true, repeat: 1 }, t + .36)
+        .call(() => { num.textContent = i + 1 }, null, t + .36)
+        .fromTo(box, { scaleY: .92, scaleX: 1.05 }, { scaleY: 1, scaleX: 1, duration: .1, immediateRender: false }, t + .36)
+    })
+    tl.to(ps, { y: 46, duration: .16, ease: 'power2.in' }, 1.34)
+      .to(l, { rotate: 0, duration: .2, ease: 'power2.in' }, 1.4).to(r, { rotate: 0, duration: .2, ease: 'power2.in' }, 1.45)
+      .call(shut, null, 1.6).fromTo(box, { scaleY: .82, scaleX: 1.12 }, { scaleY: 1, scaleX: 1, duration: .3, ease: 'back.out(3)', immediateRender: false }, 1.62)
+  }
+  tl.call(() => {
+    gsap.ticker.remove(follow)
+    const b = bed.getBoundingClientRect(), x = +gsap.getProperty(root, 'x'), y = +gsap.getProperty(root, 'y'), tx = b.left + b.width / 2 - 80, ty = b.top - 65
+    // up, over, then down into the open back from the left
+    gsap.timeline({ onComplete: () => { land(bed); end() } })
+      .to(root, { motionPath: { path: [{ x, y }, { x: x - 26, y: y - Math.max(20, (y - ty) * .5) }, { x: tx - 60, y: ty - 6 }, { x: tx, y: ty }], curviness: 1.1 }, duration: .66, ease: 'power1.in' }, 0)
+      .to(box, { scale: .15, duration: .66, ease: 'power1.in' }, 0).to(box, { rotate: 360, duration: .66, ease: 'power1.inOut' }, 0)
+  }, null, T + .12)
+  return { end }
 }

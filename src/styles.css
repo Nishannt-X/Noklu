@@ -79,7 +79,7 @@ img,svg{display:block}ol,ul{list-style:none;padding:0}h1,h2,h3{font-weight:400;f
 
 /* route */
 .route{position:relative;height:560vh;background:#2D93EA}.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#2D93EA url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='210'%3E%3Cg fill='%23fff' fill-opacity='.09'%3E%3Cpath d='M0 0h70v35H0zM105 35h70v70h-70zM35 105h35v70H35zM140 140h70v35h-70zM70 0h35v35H70zM0 175h35v35H0z'/%3E%3C/g%3E%3Cg fill='%230b3fbf' fill-opacity='.13'%3E%3Cpath d='M35 35h70v35H35zM175 0h35v70h-35zM0 70h35v70H0zM105 105h35v70h-35zM70 175h70v35H70z'/%3E%3C/g%3E%3C/svg%3E")}
-.next-anchor{position:absolute;bottom:calc(100svh - var(--hh))}
+.hud{transition:opacity .3s}.done .hud{opacity:0}.next-anchor{position:absolute;bottom:calc(100svh - var(--hh))}
 .mapstage{position:absolute;inset:0;overflow:hidden;--w:1}
 .sea{font:400 40px var(--disp);fill:#fff;opacity:.32}
 .shade{fill:#0C2B93;transform:translate(calc(var(--w)*7px),calc(var(--w)*9px))}

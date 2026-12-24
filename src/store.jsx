@@ -4,7 +4,7 @@ import { MILESTONES } from './data/content.js'
 const q = new URLSearchParams(location.search)
 const n = (k, d) => (q.has(k) ? +q.get(k) || 0 : d)
 export const initial = {
-  orders: n('orders', 847), city: Math.min(15, n('city', 8)), hit: null,
+  orders: n('orders', 847), city: Math.min(15, n('city', 15)), hit: null,
   cart: { orange: 0, blue: 0, pink: 0 }, soldOut: {}, flipped: {},
   dare: q.get('dare') || 'locked', dareText: '', order: null, sheet: null,
 }

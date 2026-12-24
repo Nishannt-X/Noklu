@@ -42,3 +42,23 @@ export const Mandala = () => (
 export const Barcode = () => <div className="barcode" aria-hidden="true" />
 export const Tick = () => <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 8.5 6.5 12.500 13.500 4" /></svg>
 export const Lock = () => <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M15 32V20a15 15 0 0 1 30 0v12" fill="none" stroke="#2A0714" strokeWidth="13" /><path d="M15 32V20a15 15 0 0 1 30 0v12" fill="none" stroke="#FFF3DC" strokeWidth="6" /><rect x="4" y="29" width="52" height="38" rx="9" fill="#FFC21A" stroke="#2A0714" strokeWidth="4" /><circle cx="30" cy="44" r="5" fill="#2A0714" /><path d="M30 44v11" stroke="#2A0714" strokeWidth="5" strokeLinecap="round" /></svg>
+
+// The cart: Gulaabo as a pickup, tailgate down. Each box adds one jelly of each flavour to the heap.
+const HEAP = [[14, 21, 8.5, 0], [28, 20, 9, 1], [41, 21, 8, 2], [21, 11, 8, 2], [35, 10, 8.5, 0], [28, 3, 8, 1]]
+export const CartAuto = ({ n = 0 }) => (
+  <svg className="cartauto" viewBox="-10 -7 104 68" aria-hidden="true" stroke="#2A0714" strokeWidth="3.4" strokeLinejoin="round" strokeLinecap="round">
+    <g className="ca-body">
+      <path d="M5 17H50V40H5z" fill="#8E1552" />
+      <g className="ca-heap">{HEAP.slice(0, Math.min(2, n) * 3).map(([x, y, r, c], i) => <g key={i}><circle cx={x} cy={y} r={r} fill={['#FF8A00', '#8A5BE8', '#FF76B1'][c]} strokeWidth="2.800" /><path d={`M${x - r * .5} ${y - r * .1}a${r * .55} ${r * .55} 0 0 1 ${r * .45} ${-r * .45}`} fill="none" stroke="#fff" strokeWidth="2.200" /></g>)}</g>
+      <path className="ca-gate" d="M4 41-6 50" stroke="#2A0714" strokeWidth="8.500" /><path className="ca-gate" d="M4 41-6 50" stroke="#FFC21A" strokeWidth="3" />
+      <path className="ca-bed" d="M3 25H51V44H3z" fill="#FF4F9A" /><path d="M5 38.500H50" stroke="#FFC21A" strokeWidth="4" strokeLinecap="butt" />
+      <g fill="#FFF3DC" stroke="none"><circle cx="14" cy="31.500" r="2.600" /><circle cx="27" cy="31.500" r="2.600" /><circle cx="40" cy="31.500" r="2.600" /></g>
+      <path d="M50 44V6H64C69 6 71 9 73 14L82 35C84 40 82 44 77 44z" fill="#FF4F9A" />
+      <path d="M56 36V13H62V36z" fill="#5B1140" strokeWidth="2.600" /><path d="M67 13 74 28H67z" fill="#BFE6FF" strokeWidth="2.600" />
+      <path d="M45 7C46-1 50-3 57-3H64C71-3 75 1 77 8z" fill="#D3122F" />
+      <circle cx="80" cy="31" r="3.600" fill="#FFC21A" strokeWidth="2.400" />
+    <circle cx="21" cy="48" r="8.500" fill="#2A0714" /><circle cx="21" cy="48" r="4" fill="#FFF3DC" stroke="none" />
+    <circle cx="80" cy="50" r="6.500" fill="#2A0714" /><circle cx="80" cy="50" r="3" fill="#FFF3DC" stroke="none" />
+    <path d="M69 47C70 38 77 36 83 38 88 40 91 43 91 47 86 43 76 42 69 47Z" fill="#D3122F" strokeWidth="2.800" />
+    </g>
+  </svg>)

@@ -6,7 +6,7 @@ import { calm, goTo, honk, jiggle } from '../lib.js'
 export default function Footer() {
   const ref = useRef(), a = useRef()
   useGSAP(() => { if (calm) return
-    gsap.from('.f-auto', { scale: 2.3, yPercent: 45, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top 90%', end: 'bottom bottom', scrub: .6 } })
+    gsap.from('.f-auto', { scale: 2.3, transformOrigin: '50% 0%', ease: 'none', scrollTrigger: { trigger: a.current, start: 'top bottom', endTrigger: ref.current, end: 'bottom bottom', scrub: .6 } })
     gsap.to('.f-auto img', { y: 2.500, duration: .09, repeat: -1, yoyo: true, ease: 'sine.inOut' })
   }, { scope: ref })
   return <footer className="foot" ref={ref}>

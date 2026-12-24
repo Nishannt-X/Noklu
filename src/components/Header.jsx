@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { MILESTONES as M, num } from '../data/content.js'
-import { useStore, boxes } from '../store.jsx'
-import { Burst, Logo, Tick } from './Art.jsx'
+import { useStore } from '../store.jsx'
+import { Burst, CartAuto, Logo, Tick } from './Art.jsx'
 import { calm, honk, jiggle } from '../lib.js'
 
 export function progress(orders, hit) {
@@ -17,14 +17,14 @@ export function ProgressBar({ orders, hit, open, onToggle, cart = 0, onCart }) {
   const { active, pct, done, state } = progress(orders, hit)
   const m = M[active], left = m && m.at - orders
   const ref = useRef()
-  const shown = useCount(orders)
+  const shown = useCount(orders), loaded = useLoaded(cart)
   useGSAP(() => { if (!calm) gsap.fromTo('.cell.on .fill', { scaleY: .8 }, { scaleY: 1, duration: 1.1, ease: 'elastic.out(1.2,.3)' }) }, { scope: ref, dependencies: [orders] })
   return (
     <div className={'pb is-' + state} ref={ref}>
       <div className="pb-top">
         <a href="#top" className="logo" aria-label="NoKlu, back to top"><Logo /></a>
         <p className="pb-count"><b>{num(shown)}</b> pre-orders in</p>
-        <button className="cartbtn" onClick={onCart} aria-label={`Your box, ${cart} added`}><svg viewBox="0 0 28 28" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" aria-hidden="true"><path d="M3 9 14 4l11 5v11l-11 5-11-5zM3 9l11 5 11-5M14 14v11" /></svg>{cart > 0 && <i>{cart}</i>}</button>
+        <button className="cartbtn" onClick={onCart} aria-label={`Your box, ${cart} added`}><CartAuto n={loaded} />{loaded > 0 && <i key={loaded}>{loaded}</i>}</button>
       </div>
       <button className="track" onClick={onToggle} aria-expanded={!!open} aria-label={done ? 'Every milestone hit. Show all.' : `${num(orders)} pre-orders. Next target ${num(m.at)}: ${m.reward}. Show all milestones.`}>
         {M.map((x, i) => {
@@ -51,6 +51,17 @@ export function ProgressBar({ orders, hit, open, onToggle, cart = 0, onCart }) {
       </ol>}
     </div>)
 }
+/** What the auto is carrying: goes up when the jelly lands, not when the button is tapped. */
+function useLoaded(cart) {
+  const [n, set] = useState(cart)
+  useEffect(() => {
+    if (calm) return set(cart)
+    const go = () => set(cart), up = cart > n, t = setTimeout(go, up ? 1700 : 0)
+    if (up) addEventListener('cart-land', go)
+    return () => { clearTimeout(t); removeEventListener('cart-land', go) }
+  }, [cart])
+  return calm ? cart : n
+}
 function useCount(v) {
   const [n, set] = useState(v), r = useRef({ v })
   useEffect(() => {
@@ -64,7 +75,7 @@ function useCount(v) {
 export default function Header() {
   const { s, d } = useStore(), [open, setOpen] = useState(false)
   useEffect(() => { const c = e => !e.target.closest('.hd') && setOpen(false); addEventListener('pointerdown', c); return () => removeEventListener('pointerdown', c) }, [])
-  return <header className="hd"><ProgressBar orders={s.orders} hit={s.hit} open={open} onToggle={() => setOpen(o => !o)} cart={boxes(s.cart)} onCart={() => d({ type: 'set', v: { sheet: 'cart' } })} /></header>
+  return <header className="hd"><ProgressBar orders={s.orders} hit={s.hit} open={open} onToggle={() => setOpen(o => !o)} cart={s.cart} onCart={() => d({ type: 'set', v: { sheet: 'cart' } })} /></header>
 }
 
 export function HitMoment({ hit, onDone, still }) {

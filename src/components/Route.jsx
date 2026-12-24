@@ -21,6 +21,8 @@ export function frame(api, p, L, idx, head = 0, bottom = 0) {
   const a = P[idx], b = P[Math.min(15, idx + 1)]
   const room = H - head - bottom, dist = Math.max(60, Math.abs(a[1] - b[1]) + 60)
   const end = { k: C(.9, wide ? 2.2 : 1.75, Math.min(room * .62 / dist, wide ? 9 : Math.max(.95, (room * .72 - 225) * 2 / dist), W * .5 / Math.max(50, Math.abs(a[0] - b[0])))), x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, fx: wide ? W * .42 : W / 2, fy: head + room * (wide ? .55 : H < 700 ? .84 : .72) }
+  // Keep room below the parked auto for a centred label on narrow screens.
+  if (!wide && bottom) end.fy = Math.min(end.fy, H - bottom - 72 + (end.y - a[1]) * end.k)
   const t1 = ez(C(0, 1, p / .14)), t2 = ez(C(0, 1, (p - .84) / .16)), o = {}
   for (const q in fit) o[q] = mix(mix(fit[q], go[q], t1), end[q], t2)
   api.render(L, o.k, o.x, o.y, o.fx, o.fy, p > .97 && idx < 15, head && !wide ? head + 112 : 0)
@@ -43,7 +45,7 @@ export default function Route() {
     const [, H] = api.size(), head = document.querySelector('.hd')?.offsetHeight || 0
     if (q.demo) return frame(api, q.demo.p, q.demo.L, 15, head, 0)
     const t = C(0, 1, (q.p - .1) / .74)
-    frame(api, q.p, t >= 1 ? q.L : t * q.L, q.idx, head, H < 700 ? 230 : 250)
+    frame(api, q.p, t >= 1 ? q.L : t * q.L, q.idx, head, Math.max(H < 700 ? 230 : 250, q.cardHeight || 0))
   }
   useGSAP(() => {
     const tick = () => {
@@ -52,9 +54,14 @@ export default function Route() {
       const target = C(0, 1, -r.top / span), np = calm ? target : Math.abs(target - q.p) < .0004 ? target : q.p + (target - q.p) * .14
       if (np !== q.p || q.dirty || q.demo) { q.p = np; q.dirty = q.anim; draw(); setNear(np > .9) } else if (sec.current.querySelector('.moving')) draw()
     }
+    const card = new ResizeObserver(([entry]) => {
+      st.current.cardHeight = entry.contentRect.height + 14
+      st.current.dirty = true
+    })
+    card.observe(sec.current.querySelector('.next'))
     gsap.ticker.add(tick); draw()
     const ro = () => { st.current.dirty = true }; addEventListener('resize', ro)
-    return () => { gsap.ticker.remove(tick); removeEventListener('resize', ro) }
+    return () => { card.disconnect(); gsap.ticker.remove(tick); removeEventListener('resize', ro) }
   }, { scope: sec })
   // city update: Gulaabo drives from the old stop to the new one
   useEffect(() => {

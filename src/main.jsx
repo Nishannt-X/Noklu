@@ -35,7 +35,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 
 function Site() {
   const { s, d } = useStore()
-  const skip = calm || new URLSearchParams(location.search).has('nosplash')
+  const query = new URLSearchParams(location.search)
+  const skip = calm || query.has('nosplash')
   const [splash, setSplash] = useState(!skip), [ready, setReady] = useState(skip)
   const end = useCallback(() => { setSplash(false); setReady(true) }, [])
   useEffect(() => {
@@ -51,7 +52,7 @@ function Site() {
     <Trim flip /><Footer />
     <CartBar />{s.sheet && <Checkout />}
     {s.hit && !s.sheet && <HitMoment key={s.hit.at} hit={s.hit} onDone={() => d({ type: 'set', v: { hit: null } })} />}
-    <StatesPanel onSplash={() => { setReady(false); setSplash(true) }} />
+    {query.has('review') && <StatesPanel onSplash={() => { setReady(false); setSplash(true) }} />}
     {splash && <Splash onDone={end} />}
     <div className="grain" aria-hidden="true" />
   </>

@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { PRICE, PRODUCTS, inr } from '../data/content.js'
 import { useStore } from '../store.jsx'
 import { calm, jiggle } from '../lib.js'
+import { fling, openPouch } from '../launch.js'
 import { Tick } from './Art.jsx'
 
 // Card grounds are redrawn from each pack's own pattern
@@ -17,39 +18,47 @@ const Ground = ({ id }) => (
 
 export function ProductCard({ p, qty = 0, flipped, soldOut, onAdd, onFlip }) {
   const ref = useRef(), pouch = useRef(), [told, setTold] = useState(false)
+  const fx = useRef(null)
+  useEffect(() => () => fx.current?.end(), [])
   const add = (n, e) => {
+    const b = e.currentTarget.getBoundingClientRect()
     onAdd?.(n)
-    if (n < 0 || calm) return
-    jiggle(pouch.current)
-    const cart = document.querySelector('.hd .cartbtn'), a = pouch.current?.getBoundingClientRect(); if (!cart || !a?.width) return
-    const b = cart.getBoundingClientRect(), f = new Image(); f.src = p.img; f.className = 'flyer'; document.body.append(f)
-    const h = Math.min(a.height, 240)
-    gsap.set(f, { height: h, x: a.left + a.width / 2 - h * .31, y: a.top })
-    gsap.timeline({ onComplete: () => { f.remove(); jiggle(cart) } }).to(f, { y: '-=40', rotate: -14, duration: .2, ease: 'power2.out' }).to(f, { x: b.left - h * .2, y: b.top - h * .4, scale: .12, rotate: 200, duration: .55, ease: 'power2.in' })
+    if (n < 0 || calm || !onAdd || !pouch.current?.naturalWidth) return
+    // no pouch on the back of the card, so the jelly leaves from the button
+    if (flipped) return fling(p.id, b.left + b.width / 2, b.top, 56)
+    // tapping + again mid-air just throws another jelly
+    if (fx.current) return fx.current.again()
+    gsap.killTweensOf(pouch.current); gsap.set(pouch.current, { clearProps: 'transform' })
+    fx.current = openPouch(pouch.current, p.id, () => { fx.current = null })
   }
+  const level = (duration = .8, ease = 'elastic.out(1,.4)') => gsap.to(pouch.current, { rotateY: 0, rotateX: 0, x: 0, duration, ease, overwrite: 'auto' })
+  // a pouch still tilting behind the turned card makes the flip flicker
+  useEffect(() => { if (flipped) level(.2, 'power2.out') }, [flipped])
   const tilt = e => {
-    if (e.pointerType === 'touch' || calm) return
+    if (e.pointerType === 'touch' || calm || flipped) return
     const r = ref.current.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
     gsap.to(pouch.current, { rotateY: x * 34, rotateX: -y * 22, x: x * 18, duration: .4 })
   }
   const cta = soldOut
     ? <button className="btn cream wide" onClick={() => setTold(true)} disabled={told}>{told ? 'Done, we’ll shout' : 'Tell me when it’s back'}</button>
     : qty > 0
-      ? <div className="added"><span><Tick /> In your box</span><div className="step"><button onClick={() => add(-1)} aria-label="One less">−</button><b aria-live="polite">{qty}</b><button onClick={() => add(1)} aria-label="One more">+</button></div></div>
-      : <button className="btn mari wide" onClick={() => add(1)}>Pre-order {inr(PRICE)}</button>
+      ? <div className="added"><span><Tick /> In your box</span><div className="step"><button onClick={e => add(-1, e)} aria-label="One less">−</button><b aria-live="polite"><span key={qty}>{qty}</span></b><button onClick={e => add(1, e)} aria-label="One more">+</button></div></div>
+      : <button className="btn mari wide" onClick={e => add(1, e)}>Pre-order {inr(PRICE)}</button>
   return (
-    <article className={`card c-${p.id}${flipped ? ' flipped' : ''}${soldOut ? ' sold' : ''}${qty ? ' has' : ''}`} ref={ref} onPointerMove={tilt} onPointerLeave={() => gsap.to(pouch.current, { rotateY: 0, rotateX: 0, x: 0, duration: .8, ease: 'elastic.out(1,.4)' })}>
+    <article className={`card c-${p.id}${flipped ? ' flipped' : ''}${soldOut ? ' sold' : ''}${qty ? ' has' : ''}`} ref={ref} onPointerMove={tilt} onPointerLeave={() => flipped || level()}>
       <div className="flip">
         <div className="face front" inert={!!flipped}>
           <Ground id={p.id} />
           <div className="c-head"><h3><span>{p.name[0]}</span><span>{p.name[1]}</span></h3><p className="c-hi" aria-hidden="true">{p.hindi}</p></div>
-          <button className="c-pouch" onClick={() => { jiggle(pouch.current); onFlip?.() }} aria-label={`See what's inside ${p.name.join(' ')}`}><img ref={pouch} src={p.img} alt={`${p.name.join(' ')} pouch`} /></button>
+          <button className="c-pouch" onClick={onFlip} aria-label={`See what's inside ${p.name.join(' ')}`}><img ref={pouch} src={p.img} alt={`${p.name.join(' ')} pouch`} /></button>
           {soldOut && <div className="tape" aria-hidden="true"><span>Sold out · ख़त्म · Sold out · ख़त्म · Sold out</span></div>}
           {qty > 0 && !soldOut && <div className="rubber">Added<small>jelly good choice</small></div>}
           <div className="c-foot"><p><b>{p.flavour}</b> {p.kind.toLowerCase()}. {p.pitch}</p>
             <div className="c-price"><b>{inr(PRICE)}</b><span>Box of 6 pouches,<br />2 of each flavour</span><button onClick={onFlip}>What’s inside</button></div></div>
+          <div className="c-cta">{cta}</div>
         </div>
         <div className="face back" inert={!flipped}>
+          <div className="back-in">
           <button className="c-close" onClick={onFlip} aria-label="Flip back">↺</button>
           <h3>{p.name.join(' ')}</h3>
           <dl>
@@ -58,9 +67,10 @@ export function ProductCard({ p, qty = 0, flipped, soldOut, onAdd, onFlip }) {
             <dt>Pack size</dt><dd className="pack"><b>6 × 150 ml</b><span className="six">{['orange', 'orange', 'blue', 'blue', 'pink', 'pink'].map((x, i) => <img key={i} src={`/img/${x}.webp`} alt="" />)}</span></dd>
           </dl>
           <p className="veg"><i /> Vegetarian. Zero added sugar.</p>
+          </div>
+          <div className="c-cta">{cta}</div>
         </div>
       </div>
-      <div className="c-cta">{cta}</div>
     </article>)
 }
 
@@ -77,6 +87,6 @@ export default function Products() {
   return (
     <section className="jelly" id="jelly" ref={ref}>
       <h2 className="p-title"><span>Teen flavour.</span><span>Ek dabba.</span></h2>
-      <div className="stack">{PRODUCTS.map((p, i) => <div className="slot" key={p.id} style={{ '--i': i }}><ProductCard p={p} qty={s.cart[p.id]} flipped={s.flipped[p.id]} soldOut={s.soldOut[p.id]} onAdd={n => d({ type: 'cart', id: p.id, d: n })} onFlip={() => d({ type: 'flip', id: p.id })} /></div>)}</div>
+      <div className="stack">{PRODUCTS.map((p, i) => <div className="slot" key={p.id} style={{ '--i': i }}><ProductCard p={p} qty={s.cart} flipped={s.flipped[p.id]} soldOut={s.soldOut} onAdd={n => d({ type: 'cart', d: n })} onFlip={() => d({ type: 'flip', id: p.id })} /></div>)}</div>
     </section>)
 }

@@ -18,7 +18,7 @@ export function StatesPanel({ onSplash }) {
     {open && <div className="sp-body" data-lenis-prevent>
       <Row t="Progress bar">{o(0, 'Start')}{o(847, 'Partway')}{o(999, 'One away')}{o(1000, 'Milestone hit', 1)}{o(5000, 'All done')}</Row>
       <Row t="Map"><button onClick={() => { goTo('.next-anchor'); v({ city: Math.max(0, s.city - 1) }) }}>Previous city</button><button onClick={() => { goTo('.next-anchor'); setTimeout(() => v({ city: Math.min(15, s.city + 1) }), 1500) }}>Move to {CITIES[Math.min(15, s.city + 1)].name}</button></Row>
-      <Row t="Cards">{PRODUCTS.map(p => <button key={p.id} aria-pressed={!!s.soldOut[p.id]} onClick={() => { d({ type: 'soldOut', id: p.id, on: !s.soldOut[p.id] }); goTo('#jelly') }}>{p.flavour}: sold out</button>)}</Row>
+      <Row t="Cards"><button aria-pressed={s.soldOut} onClick={() => { d({ type: 'soldOut', on: !s.soldOut }); goTo('#jelly') }}>Assorted box sold out</button></Row>
       <Row t="Dare box">{['locked', 'verify', 'write', 'sent', 'picked'].map(x => <button key={x} aria-pressed={s.dare === x} onClick={() => { v({ dare: x }); goTo('.dareui') }}>{x[0].toUpperCase() + x.slice(1)}</button>)}</Row>
       <Row t="More"><button onClick={() => { set(false); onSplash() }}>Replay splash</button><a href="#/states">Every state on one sheet</a></Row>
     </div>}

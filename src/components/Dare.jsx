@@ -30,7 +30,7 @@ export function DarePanel({ state, order, text = '', onState, onText, still }) {
   const [no, setNo] = useState(''), [ph, setPh] = useState(''), [err, setErr] = useState({}), left = DARE_MAX - text.length, ref = useRef()
   useEffect(() => { if (order) { setNo(order.no); setPh(order.phone) } }, [order])
   useGSAP(() => { if (calm || still) return
-    gsap.from('.dp > *', { y: 26, opacity: 0, stagger: .05, duration: .45, ease: 'back.out(1.6)' })
+    gsap.from('.dp > *', { y: 26, opacity: 0, stagger: .05, duration: .45, clearProps: 'transform,opacity', ease: 'back.out(1.6)' })
     if (state === 'sent') gsap.fromTo('.letter', { y: -190, rotate: -18, opacity: 1, scaleY: 1 }, { keyframes: [{ y: -34, rotate: 0, duration: .6, ease: 'power2.in' }, { y: 4, scaleY: .05, duration: .3 }, { opacity: 0, duration: .01 }] })
     if (state !== 'locked') jiggle(ref.current.querySelector('.pbox svg'))
   }, { scope: ref, dependencies: [state] })
@@ -42,8 +42,8 @@ export function DarePanel({ state, order, text = '', onState, onText, still }) {
   return (
     <div className="dareui" ref={ref}><Postbox state={state} />
       <div className={'dp dp-' + state}>
-        {state === 'locked' && <><h3>Locked. Jelly opens it.</h3><p>Every pre-order gets one dare. If we pick yours, the crew has to do it on camera, somewhere between Jammu and Kanyakumari.</p>
-          <button className="btn mari wide" onClick={() => still || goTo('#jelly')}>Pre-order to dare us</button><button className="lnk" onClick={() => onState?.('verify')}>I’ve already ordered</button></>}
+        {state === 'locked' && <><h3>Locked. Jelly opens it.</h3><p>One pre-order unlocks one dare. If we pick yours, the crew has to do it on camera between Jammu and Kanyakumari.</p>
+          <button className="btn mari wide" onClick={() => still || goTo('#jelly')}>Pre-order to dare us<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7" /></svg></button><button className="lnk" onClick={() => onState?.('verify')}>I’ve already ordered</button></>}
         {state === 'verify' && <form onSubmit={verify} noValidate className="dpf"><h3>Prove you’re one of us</h3>
           <label className="fld">Order number<input value={no} onChange={e => setNo(e.target.value.toUpperCase())} placeholder="NK-00848" autoCapitalize="characters" aria-invalid={!!err.no} /></label>{err.no && <p className="err" role="alert">{err.no}</p>}
           <label className="fld">Phone number<input value={ph} onChange={e => setPh(e.target.value.replace(/\D/g, ''))} placeholder="98765 43210" inputMode="numeric" maxLength={10} aria-invalid={!!err.ph} /></label>{err.ph && <p className="err" role="alert">{err.ph}</p>}

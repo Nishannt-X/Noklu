@@ -25,8 +25,8 @@ export default function Checkout() {
         <div className="r-row"><span>{s.order.boxes} × assorted box of 6</span><span>{inr(s.order.boxes * PRICE)}</span></div>
         <div className="r-row"><span>You are pre-order</span><span>#{s.orders.toLocaleString('en-IN')}</span></div>
         <Barcode /><p className="fine">Keep the number. You need it to dare the crew.</p>
-        <button className="btn mari wide" onClick={() => { close(); setTimeout(() => goTo('#dare'), 60) }}>Now dare the crew</button>
-      </> : n === 0 ? <><p className="empty">Khaali hai. Pick a flavour and we’ll start packing.</p><button className="btn mari wide" onClick={() => { close(); setTimeout(() => goTo('#jelly'), 60) }}>See the jelly</button></> : <form onSubmit={place} noValidate>
+        <button className="btn mari wide" onClick={() => { close(); setTimeout(() => goTo('#dare'), 60) }}>Now dare the crew</button><button className="lnk" onClick={() => d({ type: 'set', v: { sheet: 'garage' } })}>Paint my name on Gulaabo</button>
+      </> : n === 0 ? <><p className="empty">Khaali hai. Pick a flavour and we’ll start packing.</p><button className="btn mari wide" onClick={() => { close(); setTimeout(() => goTo('.deckwrap', -8), 60) }}>See the jelly</button></> : <form onSubmit={place} noValidate>
         {PRODUCTS.filter(p => s.cart[p.id]).map(p => <div className="r-row" key={p.id}><span>{s.cart[p.id]} × box of 6<small>picked from {p.name.join(' ')}</small></span><span>{inr(s.cart[p.id] * PRICE)}</span></div>)}
         <div className="r-row tot"><span>Total</span><span>{inr(n * PRICE)}</span></div>
         <label className="fld">Phone number<input inputMode="numeric" autoComplete="tel-national" maxLength={10} placeholder="98765 43210" value={phone} onChange={e => { setPhone(e.target.value.replace(/\D/g, '')); setErr('') }} aria-invalid={!!err} /></label>

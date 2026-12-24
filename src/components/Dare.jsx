@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { DARES, DARE_MAX, num } from '../data/content.js'
+import { DARES, DARE_MAX, SHORTLIST } from '../data/content.js'
 import { useStore } from '../store.jsx'
 import { calm, goTo, honk, jiggle } from '../lib.js'
 import { Burst, Lock, Mandala, Tick } from './Art.jsx'
@@ -26,7 +26,7 @@ const Postbox = ({ state }) => (
   </div>)
 
 const demoDare = 'Hand out pouches at Marine Drive at sunrise'
-export function DarePanel({ state, order, text = '', onState, onText, still }) {
+export function DarePanel({ state, order, text = '', onState, onText, still, onWall }) {
   const [no, setNo] = useState(''), [ph, setPh] = useState(''), [err, setErr] = useState({}), left = DARE_MAX - text.length, ref = useRef()
   useEffect(() => { if (order) { setNo(order.no); setPh(order.phone) } }, [order])
   useGSAP(() => { if (calm || still) return
@@ -43,7 +43,7 @@ export function DarePanel({ state, order, text = '', onState, onText, still }) {
     <div className="dareui" ref={ref}><Postbox state={state} />
       <div className={'dp dp-' + state}>
         {state === 'locked' && <><h3>Locked. Jelly opens it.</h3><p>Every pre-order gets one dare. If we pick yours, the crew has to do it on camera, somewhere between Jammu and Kanyakumari.</p>
-          <button className="btn mari wide" onClick={() => still || goTo('#jelly')}>Pre-order to dare us</button><button className="lnk" onClick={() => onState?.('verify')}>I’ve already ordered</button></>}
+          <button className="btn mari wide" onClick={() => still || goTo('.deckwrap', -8)}>Pre-order to dare us</button><button className="lnk" onClick={() => onState?.('verify')}>I’ve already ordered</button></>}
         {state === 'verify' && <form onSubmit={verify} noValidate className="dpf"><h3>Prove you’re one of us</h3>
           <label className="fld">Order number<input value={no} onChange={e => setNo(e.target.value.toUpperCase())} placeholder="NK-00848" autoCapitalize="characters" aria-invalid={!!err.no} /></label>{err.no && <p className="err" role="alert">{err.no}</p>}
           <label className="fld">Phone number<input value={ph} onChange={e => setPh(e.target.value.replace(/\D/g, ''))} placeholder="98765 43210" inputMode="numeric" maxLength={10} aria-invalid={!!err.ph} /></label>{err.ph && <p className="err" role="alert">{err.ph}</p>}
@@ -53,25 +53,44 @@ export function DarePanel({ state, order, text = '', onState, onText, still }) {
           <textarea id="dare-in" rows="3" maxLength={DARE_MAX} value={text} onChange={e => onText?.(e.target.value.replace(/\n/g, ' '))} placeholder="race a Shatabdi and lose gracefully" />
           <div className="pc-row"><span className={left < 11 ? 'low' : ''} aria-live="polite"><svg viewBox="0 0 36 36" width="30" aria-hidden="true"><circle cx="18" cy="18" r="14" /><circle cx="18" cy="18" r="14" pathLength="80" strokeDasharray={`${text.length} 80`} /></svg>{left} left</span><button className="btn mari" disabled={!text.trim()}>Drop it in</button></div></form>}
         {state === 'sent' && <><h3>It’s in the box</h3><blockquote>{shown}<span className="rubber wait">Waiting for review</span></blockquote><p>The crew reads every single one. If yours gets picked, we’ll text you before the internet finds out.</p></>}
-        {state === 'picked' && <><h3>Oh no. We have to do it.</h3><blockquote>{shown}<span className="rubber">Picked</span></blockquote><p className="fate"><b>Event</b> Happening at the next stop</p><button className="btn mari wide" onClick={() => still || goTo('.wall')}>See it on the wall</button></>}
+        {state === 'picked' && <><h3>Oh no. We have to do it.</h3><blockquote>{shown}<span className="rubber">Picked</span></blockquote><p className="fate"><b>Event</b> Happening at the next stop</p><button className="btn mari wide" onClick={() => onWall?.()}>See it on the wall</button></>}
       </div>
     </div>)
 }
+function Note({ d, i }) {
+  const [flip, setFlip] = useState(false), v = useRef(), can = d.video || d.soon
+  useEffect(() => { const x = v.current; if (!x) return; flip ? x.play().catch(() => {}) : x.pause() }, [flip])
+  const body = <>{d.tag && <span className={'tag ' + d.tag}>{d.tag === 'event' ? 'Became an event' : 'Became a milestone'}</span>}<span className="nt">{d.t}</span><span className="nb">{d.by}{d.where && <b>{d.where}</b>}</span></>
+  const cls = `note n-${d.c}${flip ? ' turned' : ''}`, st = { '--r': [-1.6, 1.4, -.8, 1.8, -1.2, .9][i % 6] + 'deg' }
+  if (!can) return <li className={cls} style={st}><div className="nf">{body}</div></li>
+  return <li className={cls} style={st}><button className="nflip" onClick={() => setFlip(!flip)} aria-label={`${d.t}. ${flip ? 'Flip back' : 'See the proof'}`}>
+    <span className="nf">{body}<i className="curl" /></span>
+    <span className="nf nbk">{d.video ? <video ref={v} src={d.video + '.mp4'} poster={d.video + '.jpg'} muted loop playsInline preload="none" /> : <span className="soon"><img src="/img/front-st-sm.webp" alt="" />{d.soon}</span>}</span></button></li>
+}
 export function Wall({ mine }) {
-  const list = mine ? [{ t: mine, by: 'You', tag: 'event', where: 'At the next stop', c: 'lime' }, ...DARES.filter(d => d.t !== mine)] : DARES
-  return <div className="wall"><h3>Dare wall</h3><ul>{list.map((d, i) => <li key={d.t} className={'note n-' + d.c + (d.tag ? ' big' : '')} style={{ '--r': [-1.6, 1.4, -.8, 1.8, -1.2, .9][i % 6] + 'deg' }}>
-    {d.tag && <p className={'tag ' + d.tag}>{d.tag === 'event' ? 'Became an event' : 'Became a milestone'}</p>}<p className="nt">{d.t}</p><p className="nb"><span>{d.by}</span>{d.where && <b>{d.where}</b>}</p></li>)}</ul></div>
+  const list = [...DARES].sort((a, b) => !!b.video - !!a.video)
+  if (mine) list.unshift({ t: mine, by: 'You', tag: 'event', where: 'At the next stop', c: 'lime', soon: 'Your reel drops from the next stop' })
+  return <div className="wall"><ul data-lenis-prevent-horizontal="">{list.map((d, i) => <Note key={d.t} d={d} i={i} />)}</ul></div>
+}
+export function Vote({ vote, onVote }) {
+  const V = SHORTLIST.map(x => ({ ...x, v: x.v + (vote === x.id ? 1 : 0) })), sum = V.reduce((a, x) => a + x.v, 0)
+  return <div className="vote dp"><h3>Crew is scared of these</h3><p>Pick the one they do next.</p>
+    <ul>{V.map(x => <li key={x.id}><button aria-pressed={vote === x.id} onClick={() => onVote?.(vote === x.id ? null : x.id)} className={vote ? 'shown' : ''}><i style={{ '--v': vote ? x.v / sum : 0 }} /><span>{x.t}<small>{x.by}</small></span><b>{vote ? Math.round(x.v / sum * 100) + '%' : 'Vote'}</b></button></li>)}</ul><p className="tip">Sample votes. Yours counts on this phone.</p></div>
 }
 export default function Dare() {
-  const { s, d } = useStore(), ref = useRef()
+  const { s, d } = useStore(), ref = useRef(), set = v => d({ type: 'set', v })
   useGSAP(() => { if (calm) return
     gsap.to('.mandala', { rotate: 160, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: 1 } })
     gsap.from('.d-title span', { scale: 0, rotate: -12, stagger: .12, duration: .9, ease: 'elastic.out(1,.5)', scrollTrigger: { trigger: '.d-title', start: 'top 80%' } })
-    gsap.from('.note', { y: 120, rotate: 'random(-24,24)', opacity: 0, stagger: .07, duration: .8, ease: 'back.out(1.5)', clearProps: 'all', scrollTrigger: { trigger: '.wall', start: 'top 75%' } })
   }, { scope: ref })
+  useGSAP(() => { if (!calm && s.tab !== 'mine') gsap.from(s.tab === 'wall' ? '.note' : '.vote li', { x: 180, rotate: 'random(-16,16)', opacity: 0, stagger: .06, duration: .7, ease: 'back.out(1.4)', clearProps: 'all' }) }, { scope: ref, dependencies: [s.tab] })
   return <section className="dare" id="dare" ref={ref}><Mandala />
     <h2 className="d-title"><span lang="hi">हिम्मत है?</span><span>Dare the crew.</span></h2>
-    <DarePanel state={s.dare} order={s.order} text={s.dareText} onState={v => d({ type: 'set', v: { dare: v } })} onText={v => d({ type: 'set', v: { dareText: v } })} />
-    <Wall mine={s.dare === 'picked' && s.dareText} />
+    <div className="seg" role="tablist" aria-label="Dares">{[['mine', 'Your dare'], ['vote', 'Vote'], ['wall', 'Dare wall']].map(([k, l]) => <button key={k} role="tab" aria-selected={s.tab === k} onClick={() => set({ tab: k })}>{l}</button>)}</div>
+    <div className="dbody">
+      {s.tab === 'mine' && <DarePanel state={s.dare} order={s.order} text={s.dareText} onState={v => set({ dare: v })} onText={v => set({ dareText: v })} onWall={() => set({ tab: 'wall' })} />}
+      {s.tab === 'vote' && <Vote vote={s.vote} onVote={v => set({ vote: v })} />}
+      {s.tab === 'wall' && <Wall mine={s.dare === 'picked' && s.dareText} />}
+    </div>
   </section>
 }

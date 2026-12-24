@@ -19,11 +19,17 @@ export const at = L => { const p = probe.getPointAtLength(Math.max(0, Math.min(T
 export const cityAt = L => { let i = 0; while (i < 15 && LEN[i + 1] <= L + .6) i++; return i }
 const stateCity = {}; CITIES.forEach((c, i) => c.states.forEach(s => (stateCity[s] = i)))
 
-const MapStage = forwardRef(function MapStage({ onCity, onPick, puff = true }, api) {
-  const root = useRef(), g = useRef(), done = useRef(), auto = useRef(), marks = useRef([]), last = useRef({ i: -1, L: 0, x: 0, puffAt: 0 })
-  const cb = useRef(onCity); cb.current = onCity
+const MapStage = forwardRef(function MapStage({ onCity, onPick, puff = true, pins = [] }, api) {
+  const root = useRef(), g = useRef(), done = useRef(), auto = useRef(), marks = useRef([]), pinEls = useRef({}), pinList = useRef(pins), last = useRef({ i: -1, L: 0, x: 0, puffAt: 0 })
+  const cb = useRef(onCity); cb.current = onCity; pinList.current = pins
   useImperativeHandle(api, () => ({
     size: () => [root.current.clientWidth, root.current.clientHeight],
+    /** A honk spreading out from a point on the map. */
+    ripple(pt, size = 1, mine) {
+      const z = last.current; if (!root.current || !z.k) return
+      for (let i = 0; i < (mine ? 3 : 1); i++) { const b = document.createElement('i'); b.className = 'rip' + (mine ? ' mine' : ''); root.current.append(b)
+        gsap.fromTo(b, { x: pt[0] * z.k + z.tx, y: pt[1] * z.k + z.ty, scale: .1, opacity: 1 }, { scale: size, opacity: 0, delay: i * .13, duration: .9 + size * .25, ease: 'power2.out', onComplete: () => b.remove() }) }
+    },
     // L: road travelled. k: zoom. [cx, cy]: map point pinned to screen point [fx, fy]. next: index drawn as "next"
     render(L, k, cx, cy, fx, fy, showNext, clear = 0) {
       const tx = fx - cx * k, ty = fy - cy * k, r = root.current; if (!r) return
@@ -32,6 +38,9 @@ const MapStage = forwardRef(function MapStage({ onCity, onPick, puff = true }, a
       done.current.setAttribute('stroke-dasharray', `${L.toFixed(1)} ${TOTAL + 10}`)
       done.current.previousSibling.setAttribute('stroke-dasharray', `${L.toFixed(1)} ${TOTAL + 10}`)
       const [x, y] = at(L), i = cityAt(L), z = last.current, moving = Math.abs(L - z.L) > .15
+      root.current.style.setProperty('--m', gsap.utils.clamp(.42, 1.25, k / .4).toFixed(3))
+      z.k = k; z.tx = tx; z.ty = ty
+      for (const { id, pt } of pinList.current) { const e = pinEls.current[id]; if (e) e.style.transform = `translate(${(pt[0] * k + tx).toFixed(1)}px,${(pt[1] * k + ty).toFixed(1)}px)` }
       const s = gsap.utils.clamp(.5, 1, k / 1.7), here = Math.abs(L - LEN[i]) < 1.500
       const lean = moving ? gsap.utils.clamp(-9, 9, (at(L + 4)[0] - at(L - 4)[0]) * 1.4) : 0
       z.lean = (z.lean || 0) + (lean - (z.lean || 0)) * .16
@@ -63,7 +72,8 @@ const MapStage = forwardRef(function MapStage({ onCity, onPick, puff = true }, a
         </g>
       </svg>
       {CITIES.map((c, i) => <button key={c.id} ref={e => (marks.current[i] = e)} className={'mk ' + c.side + (c.name.length > 14 ? ' long' : '')} data-s="soon" onClick={() => onPick?.(i)} aria-label={`${c.name}, ${c.date}`}><i><Tick /></i><span>{c.name}</span></button>)}
-      <div className="m-auto" ref={auto} aria-hidden="true"><img src="/img/front-st-sm.webp" alt="" /></div>
+      {pins.map(p => <div key={p.id} className="pin" ref={e => (pinEls.current[p.id] = e)} aria-hidden="true">{p.el}</div>)}
+      <div className="m-auto" ref={auto} aria-hidden="true"><i className="beam" /><img src="/img/front-st-sm.webp" alt="" /></div>
     </div>)
 })
 export default MapStage

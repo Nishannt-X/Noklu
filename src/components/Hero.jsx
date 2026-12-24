@@ -52,7 +52,7 @@ export default function Hero({ ready }) {
       <div className="road" aria-hidden="true" />
       <div className="h-foot">
         <p>One pink auto. 16 cities.<br />Jammu to Kanyakumari from 2 Jan.</p>
-        <div><button className="btn mari" onClick={() => goTo('#jelly')}>Pre-order the box</button></div>
+        <div><button className="btn mari" onClick={() => goTo('.deckwrap', -8)}>Pre-order the box</button></div>
       </div>
     </section>)
 }

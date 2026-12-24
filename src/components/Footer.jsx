@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Buddy } from './Postbox.jsx'
-import { SCENES, Scene } from './Scenes.jsx'
+import { SCENES, Scene, pic } from './Scenes.jsx'
 import { CITIES } from '../data/content.js'
 import { calm, fitLocal, goTo, honk, jiggle, localFont } from '../lib.js'
 
@@ -11,27 +11,30 @@ const INK = '#2A0714'
 // The crew sits in the rear photo's own pixels, tucked behind it
 const CREW = [['orange', '#FF8A00', 34, 470, -24], ['blue', '#7FA8FF', 961, 470, 24], ['pink', '#FF76B1', 640, 4, 9]]
 
-const STAY = 4600
+const STAY = 3400
+
+// ?place=goa opens the footer on that stop
+const first = Math.max(0, SCENES.findIndex(s => s.id === new URLSearchParams(location.search).get('place')))
 
 export default function Footer() {
   const ref = useRef(), a = useRef(), last = SCENES.length - 1
   // one place every few seconds, Jammu to Kanyakumari and round again, only while the footer is on screen
-  const [[now, was], step] = useState([calm ? last : 0, null]), s = SCENES[now], c = CITIES.find(x => x.id === s.id)
+  const [[now, was], step] = useState([calm ? last : first, null]), s = SCENES[now], c = CITIES.find(x => x.id === s.id)
   useEffect(() => {
     if (calm) return
     let t; const io = new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(() => document.hidden || step(([n]) => [(n + 1) % SCENES.length, n]), STAY) }, { threshold: .35 })
     io.observe(ref.current); return () => { clearInterval(t); io.disconnect() }
   }, [])
+  // have the next photo ready before it is due
+  useEffect(() => { if (!calm) new Image().src = pic(SCENES[(now + 1) % SCENES.length].id) }, [now])
   // she drives past the old place and the next one comes up over the horizon
   useGSAP(() => {
     if (calm || was == null) return
     const q = gsap.utils.selector(ref)
     gsap.timeline({ onComplete: () => step(([n]) => [n, null]) })
       .to(q('.sc.old .sc-mid'), { yPercent: 115, duration: .55, ease: 'power2.in' }, 0).to(q('.sc.old .f-sea'), { y: 70, duration: .5, ease: 'power1.in' }, .1)
-      .to(q('.sc.old .f-side.l'), { x: () => -innerWidth / 2, xPercent: -60, scale: 1.7, duration: .6, ease: 'power2.in' }, 0).to(q('.sc.old .f-side.r'), { x: () => innerWidth / 2, xPercent: 60, scale: 1.7, duration: .6, ease: 'power2.in' }, 0)
       .from(q('.sc.new .f-sea'), { y: 70, duration: .5, ease: 'power2.out' }, .5)
       .from(q('.sc.new .sc-mid'), { yPercent: 115, duration: .8, ease: 'back.out(1.1)' }, .5)
-      .from(q('.sc.new .f-side.l'), { x: () => innerWidth * .28, scale: 0, duration: .7, ease: 'power2.out' }, .6).from(q('.sc.new .f-side.r'), { x: () => -innerWidth * .28, scale: 0, duration: .7, ease: 'power2.out' }, .6)
       .fromTo(q('.f-stone'), { scale: .5, rotate: -14 }, { scale: 1, rotate: 0, transformOrigin: '50% 100%', duration: .7, ease: 'elastic.out(1,.45)' }, .55)
       .from(q('h2 small b'), { yPercent: 80, opacity: 0, duration: .35, ease: 'back.out(2)' }, .55)
   }, { scope: ref, dependencies: [now] })
@@ -58,5 +61,6 @@ export default function Footer() {
       <svg className="f-crew" viewBox="0 0 995 1155" aria-hidden="true">{CREW.map(([id, hand, x, y, r]) => <g key={id} className={'fc fc-' + id}><g className="fj"><g transform={`translate(${x} ${y}) rotate(${r}) scale(2.9)`}><Buddy id={id} hand={hand} /></g></g></g>)}</svg>
       <img src="/img/rear-st.webp" alt="The back of Gulaabo, painted with noklu and Horn OK Please" /></button>
     <nav><button onClick={() => goTo('#jelly')}>Pre-order</button><button onClick={() => goTo('#route')}>Route</button><button onClick={() => goTo('#dare')}>Dare box</button><a href="https://www.instagram.com/noklu.in/" target="_blank" rel="noreferrer">Instagram</a></nav>
+    <a className="f-credit" href="/credits.html">Photo credits</a>
   </footer>
 }

@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Buddy } from './Postbox.jsx'
-import { SCENES, Scene, ink } from './Scenes.jsx'
+import { SCENES, Scene } from './Scenes.jsx'
 import { CITIES } from '../data/content.js'
 import { calm, fitLocal, goTo, honk, jiggle, localFont } from '../lib.js'
 
@@ -25,16 +25,16 @@ export default function Footer() {
     let t; const io = new IntersectionObserver(([e]) => { clearInterval(t); if (e.isIntersecting) t = setInterval(() => document.hidden || step(([n]) => [(n + 1) % SCENES.length, n]), STAY) }, { threshold: .35 })
     io.observe(ref.current); return () => { clearInterval(t); io.disconnect() }
   }, [])
-  // have the next photo ready before it is due
-  useEffect(() => { if (!calm) new Image().src = ink(SCENES[(now + 1) % SCENES.length].id) }, [now])
   // she drives past the old place and the next one comes up over the horizon
   useGSAP(() => {
     if (calm || was == null) return
     const q = gsap.utils.selector(ref)
     gsap.timeline({ onComplete: () => step(([n]) => [n, null]) })
       .to(q('.sc.old .sc-mid'), { yPercent: 115, duration: .55, ease: 'power2.in' }, 0).to(q('.sc.old .f-sea'), { y: 70, duration: .5, ease: 'power1.in' }, .1)
+      .to(q('.sc.old .f-side.l'), { x: () => -innerWidth / 2, scale: 1.5, duration: .6, ease: 'power2.in' }, 0).to(q('.sc.old .f-side.r'), { x: () => innerWidth / 2, scale: 1.5, duration: .6, ease: 'power2.in' }, 0)
       .from(q('.sc.new .f-sea'), { y: 70, duration: .5, ease: 'power2.out' }, .5)
       .from(q('.sc.new .sc-mid'), { yPercent: 115, duration: .8, ease: 'back.out(1.1)' }, .5)
+      .from(q('.sc.new .f-side.l'), { x: () => innerWidth * .2, scale: 0, duration: .7, ease: 'back.out(1.3)' }, .55).from(q('.sc.new .f-side.r'), { x: () => -innerWidth * .2, scale: 0, duration: .7, ease: 'back.out(1.3)' }, .62)
       .fromTo(q('.f-stone'), { scale: .5, rotate: -14 }, { scale: 1, rotate: 0, transformOrigin: '50% 100%', duration: .7, ease: 'elastic.out(1,.45)' }, .55)
       .from(q('h2 small b'), { yPercent: 80, opacity: 0, duration: .35, ease: 'back.out(2)' }, .55)
   }, { scope: ref, dependencies: [now] })

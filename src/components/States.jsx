@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { CITIES, MILESTONES, PRODUCTS, SHAYARI } from '../data/content.js'
+import { CITIES, MILESTONES, PRODUCTS } from '../data/content.js'
 import { useStore } from '../store.jsx'
 import { goTo } from '../lib.js'
 import { HitMoment, ProgressBar } from './Header.jsx'
 import MapStage, { LEN } from './MapStage.jsx'
 import { NextStamp, frame } from './Route.jsx'
 import { ProductCard } from './Products.jsx'
-import { Poster } from './Garage.jsx'
-import { CityCard, HonkCard, Postcard } from './Lenses.jsx'
-import { DarePanel, Vote, Wall } from './Dare.jsx'
+import { DarePanel, Wall } from './Dare.jsx'
 
 const Row = ({ t, children }) => <div className="sp-row"><b>{t}</b><div>{children}</div></div>
 /** Reviewer tool: jump the live page into any state from the brief. */
@@ -19,10 +17,9 @@ export function StatesPanel({ onSplash }) {
     <button className="sp-tab" onClick={() => set(!open)} aria-expanded={open}>{open ? 'Close' : 'States'}</button>
     {open && <div className="sp-body" data-lenis-prevent>
       <Row t="Progress bar">{o(0, 'Start')}{o(847, 'Partway')}{o(999, 'One away')}{o(1000, 'Milestone hit', 1)}{o(5000, 'All done')}</Row>
-      <Row t="Map"><button onClick={() => { goTo('.next-anchor'); v({ lens: 'route' }); v({ city: Math.max(0, s.city - 1) }) }}>Previous city</button><button onClick={() => { goTo('.next-anchor'); setTimeout(() => v({ city: Math.min(15, s.city + 1) }), 1500) }}>Move to {CITIES[Math.min(15, s.city + 1)].name}</button></Row>
-      <Row t="Cards">{PRODUCTS.map(p => <button key={p.id} aria-pressed={!!s.soldOut[p.id]} onClick={() => { d({ type: 'soldOut', id: p.id, on: !s.soldOut[p.id] }); goTo('#jelly') }}>{p.flavour}: sold out</button>)}</Row>
-      <Row t="Dare box">{['locked', 'verify', 'write', 'sent', 'picked'].map(x => <button key={x} aria-pressed={s.dare === x} onClick={() => { v({ dare: x, tab: 'mine' }); goTo('#dare') }}>{x[0].toUpperCase() + x.slice(1)}</button>)}</Row>
-      <Row t="Masti"><button onClick={() => { goTo('.next-anchor'); v({ night: !s.night }) }}>{s.night ? 'Day' : 'Night'} map</button><button onClick={() => { d({ type: 'stamp', id: CITIES[s.city].id, met: true }); v({ sheet: 'passport' }) }}>Scan Gulaabo’s QR</button><button onClick={() => v({ stamps: {}, honks: 0, home: '', name: '', extras: { mala: true }, vote: null, detour: null })}>Forget me</button></Row>
+      <Row t="Map"><button onClick={() => { goTo('.next-anchor'); v({ city: Math.max(0, s.city - 1) }) }}>Previous city</button><button onClick={() => { goTo('.next-anchor'); setTimeout(() => v({ city: Math.min(15, s.city + 1) }), 1500) }}>Move to {CITIES[Math.min(15, s.city + 1)].name}</button></Row>
+      <Row t="Cards"><button aria-pressed={s.soldOut} onClick={() => { d({ type: 'soldOut', on: !s.soldOut }); goTo('#jelly') }}>Assorted box sold out</button></Row>
+      <Row t="Dare box">{['locked', 'verify', 'write', 'sent', 'picked'].map(x => <button key={x} aria-pressed={s.dare === x} onClick={() => { v({ dare: x }); goTo('.dareui') }}>{x[0].toUpperCase() + x.slice(1)}</button>)}</Row>
       <Row t="More"><button onClick={() => { set(false); onSplash() }}>Replay splash</button><a href="#/states">Every state on one sheet</a></Row>
     </div>}
   </div>
@@ -50,14 +47,10 @@ export function StatesSheet() {
       <Frame t="Between cities" note="On the road from Mumbai to Pune" h={640}><MapFrame p={.5} L={(LEN[8] + LEN[9]) / 2} idx={8} /></Frame>
       <Frame t="Yatra complete" note="All 16 done" h={640}><MapFrame p={0} L={LEN[15]} idx={15} /></Frame></div>
     <h2>3. Product cards</h2><div className="grid">
-      <Frame t="Default"><ProductCard still p={p} /></Frame><Frame t="Default"><ProductCard still p={b} /></Frame><Frame t="Default"><ProductCard still p={k} /></Frame>
-      <Frame t="Opened"><ProductCard still p={k} flipped /></Frame><Frame t="Added to cart"><ProductCard still p={p} qty={1} /></Frame><Frame t="Sold out"><ProductCard still p={b} soldOut /></Frame></div>
+      <Frame t="Default"><ProductCard p={p} /></Frame><Frame t="Default"><ProductCard p={b} /></Frame><Frame t="Default"><ProductCard p={k} /></Frame>
+      <Frame t="Opened"><ProductCard p={k} flipped /></Frame><Frame t="Added to cart"><ProductCard p={p} qty={1} /></Frame><Frame t="Sold out"><ProductCard p={b} soldOut /></Frame></div>
     <h2>4. Dare box</h2><div className="grid dark">
       {[['locked', 'Not ordered yet'], ['verify', 'Order and phone number'], ['write', 'One line, 80 characters'], ['sent', 'Waiting for review'], ['picked', 'It made it']].map(([x, n]) => <Frame key={x} t={x[0].toUpperCase() + x.slice(1)} note={n}><DarePanel state={x} still text={x === 'write' ? 'Hand out pouches at Marine Drive at' : ''} /></Frame>)}
-      <Frame t="Vote" note="Buyers pick from the shortlist"><Vote vote="b" /></Frame><Frame t="Dare wall" note="Swipe it. Tap a curled note for proof"><Wall /></Frame></div>
-    <h2>5. Masti layer</h2><div className="grid">
-      <Frame t="Garage poster" note="Story size, shareable"><Poster opts={{ name: 'Guddu', line: SHAYARI[0], extras: { mala: 1, nimbu: 1, horns: 1 }, ground: 0 }} /></Frame>
-      <Frame t="Garage poster" note="Different line, look and colour"><Poster opts={{ name: 'गुड्डी', line: SHAYARI[2], extras: { luggage: 1, lights: 1, kite: 1 }, ground: 1 }} /></Frame>
-      <Frame t="Honks lens"><div className="pad"><HonkCard /></div></Frame><Frame t="Cities lens"><div className="pad"><CityCard /></div></Frame><Frame t="Postcard" note="Tap a visited city"><div className="pad"><Postcard i={6} /></div></Frame></div>
+      <Frame t="Dare wall" note="Events and milestones marked"><Wall /></Frame></div>
   </main>
 }

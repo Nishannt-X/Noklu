@@ -127,7 +127,7 @@ img,svg{display:block}ol,ul{list-style:none;padding:0}h1,h2,h3{font-weight:400;f
 .card{position:relative;height:min(640px,100svh - var(--hh) - 108px);min-height:500px;perspective:1300px;width:100%}
 .flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.35,1.350,.5,1)}.flipped .flip{transform:rotateY(180deg)}
 .face{position:absolute;inset:0;border:4px solid var(--ink);border-radius:30px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 6px 0 var(--ink)}
-.front{transform:translateZ(1px)}.back{transform:rotateY(180deg) translateZ(1px);background:var(--cream)}.back-in{height:100%;padding:24px 22px 96px;overflow:auto}
+.front{transform:translateZ(1px)}.back{transform:rotateY(180deg) translateZ(1px);background:var(--cream)}.back-in{height:100%;padding:24px 22px 96px;overflow:auto;cursor:pointer}
 /* the face turned away is gone, not just turned: it leaves once it's past edge-on */
 .face{transition:visibility 0s .3s}.back,.flipped .front{visibility:hidden}.flipped .back,.card:not(.flipped) .front{visibility:visible;transition-delay:0s}
 .ground{position:absolute;inset:0}
@@ -136,7 +136,7 @@ img,svg{display:block}ol,ul{list-style:none;padding:0}h1,h2,h3{font-weight:400;f
 .c-orange h3{color:var(--mari)}.c-blue .c-head h3{color:var(--lime);font-size:min(16.500vw,72px)}
 .c-hi{position:absolute;left:20px;top:calc(100% + 8px);font:800 23px/1 var(--local);background:var(--ink);color:var(--cream);padding:9px 12px 5px;border-radius:10px;transform:rotate(-7deg)}
 .c-pouch{flex:1;min-height:0;margin:-30px 0 8px;display:grid;place-items:center;z-index:1;perspective:700px;position:relative}.c-pouch img{position:absolute;inset:0;margin:auto;height:100%;max-height:430px;filter:drop-shadow(0 12px 0 #2a071466);transform-origin:50% 90%}
-.c-pouch::before{content:"";position:absolute;width:min(72vw,310px);aspect-ratio:1;border-radius:50%;background:var(--lime);border:4px solid var(--ink)}.c-pouch img{transition:rotate .3s}.c-pouch:hover img{rotate:-4deg}
+.c-pouch::before{content:"";position:absolute;width:min(72vw,310px);aspect-ratio:1;border-radius:50%;background:var(--lime);border:4px solid var(--ink)}.c-pouch img{transition:rotate .35s cubic-bezier(.3,1.900,.5,1),scale .35s cubic-bezier(.3,1.900,.5,1)}@media(hover:hover){.c-pouch:hover img{rotate:-4deg;scale:1.04}}
 .c-foot{position:relative;z-index:2;background:var(--cream);border-top:4px solid var(--ink);padding:13px 16px 88px}.c-foot>p{font-size:16px;line-height:1.3}.c-foot>p b{font-weight:800}
 .c-price{display:flex;align-items:center;gap:12px;margin-top:8px}.c-price b{font:800 36px/1 var(--local);position:relative;top:3px}.c-price span{font-size:14px;line-height:1.2;font-weight:550}.c-price button{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:4px;padding:11px 0}
 .c-cta{position:absolute;left:14px;right:14px;bottom:17px;z-index:5}

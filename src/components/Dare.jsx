@@ -2,28 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { DARES, DARE_MAX, num } from '../data/content.js'
+import { DARES, DARE_MAX } from '../data/content.js'
 import { useStore } from '../store.jsx'
-import { calm, goTo, honk, jiggle } from '../lib.js'
-import { Burst, Lock, Mandala, Tick } from './Art.jsx'
-
-const Postbox = ({ state }) => (
-  <div className={'pbox s-' + state}>
-    <svg viewBox="0 0 300 330" aria-hidden="true">
-      <ellipse cx="150" cy="318" rx="122" ry="10" fill="#2A0714" opacity=".35" />
-      <path d="M44 290h212v26H44z" fill="#2A0714" /><path d="M52 92h196v204H52z" fill="#FF4F9A" stroke="#2A0714" strokeWidth="6" />
-      <path d="M52 92h34v204H52z" fill="#FF9CC6" /><path d="M222 92h26v204h-26z" fill="#D92E78" />
-      <path d="M36 92c0-54 50-78 114-78s114 24 114 78z" fill="#D3122F" stroke="#2A0714" strokeWidth="6" strokeLinejoin="round" />
-      <path d="M62 78c6-28 34-42 66-46" stroke="#FF7D8E" strokeWidth="9" strokeLinecap="round" fill="none" />
-      <path d="M30 88h240v18H30z" fill="#FFC21A" stroke="#2A0714" strokeWidth="6" strokeLinejoin="round" />
-      <rect x="82" y="126" width="136" height="26" rx="8" fill="#2A0714" stroke="#FFC21A" strokeWidth="5" />
-      <text x="150" y="206" textAnchor="middle" fontFamily="Modak" fontSize="44" fill="#FFF3DC" stroke="#2A0714" strokeWidth="7" paintOrder="stroke">हिम्मत</text>
-      <g transform="translate(150 252)">{[-66, 66].map(x => <g key={x} transform={`translate(${x} 0)`}>{[0, 72, 144, 216, 288].map(a => <ellipse key={a} rx="7" ry="12" cy="-11" transform={`rotate(${a})`} fill="#FFC21A" stroke="#2A0714" strokeWidth="2" />)}<circle r="5.500" fill="#D3122F" /></g>)}<path d="M-40 0C-20-16 20-16 40 0 20 16-20 16-40 0" fill="#17A6BE" stroke="#2A0714" strokeWidth="3" /><circle r="7" fill="#FFC21A" /></g>
-    </svg>
-    {state === 'locked' && <span className="lock"><Lock /></span>}
-    {state === 'sent' && <span className="letter" />}
-    {state === 'picked' && <Burst fill="var(--lime)" n={13}>Picked!</Burst>}
-  </div>)
+import { calm, goTo, honk } from '../lib.js'
+import Postbox from './Postbox.jsx'
 
 const demoDare = 'Hand out pouches at Marine Drive at sunrise'
 export function DarePanel({ state, order, text = '', onState, onText, still }) {
@@ -31,8 +13,6 @@ export function DarePanel({ state, order, text = '', onState, onText, still }) {
   useEffect(() => { if (order) { setNo(order.no); setPh(order.phone) } }, [order])
   useGSAP(() => { if (calm || still) return
     gsap.from('.dp > *', { y: 26, opacity: 0, stagger: .05, duration: .45, clearProps: 'transform,opacity', ease: 'back.out(1.6)' })
-    if (state === 'sent') gsap.fromTo('.letter', { y: -190, rotate: -18, opacity: 1, scaleY: 1 }, { keyframes: [{ y: -34, rotate: 0, duration: .6, ease: 'power2.in' }, { y: 4, scaleY: .05, duration: .3 }, { opacity: 0, duration: .01 }] })
-    if (state !== 'locked') jiggle(ref.current.querySelector('.pbox svg'))
   }, { scope: ref, dependencies: [state] })
   const verify = e => { e.preventDefault(); const x = {}
     if (!/^NK-?\d{5}$/i.test(no.trim())) x.no = 'It looks like NK-00848. Check your receipt.'
@@ -40,7 +20,7 @@ export function DarePanel({ state, order, text = '', onState, onText, still }) {
     setErr(x); if (!Object.keys(x).length) onState?.('write') }
   const shown = text || demoDare
   return (
-    <div className="dareui" ref={ref}><Postbox state={state} />
+    <div className="dareui" ref={ref}><Postbox state={state} typed={text.length} still={still} />
       <div className={'dp dp-' + state}>
         {state === 'locked' && <><h3>Locked. Jelly opens it.</h3><p>One pre-order unlocks one dare. If we pick yours, the crew has to do it on camera between Jammu and Kanyakumari.</p>
           <button className="btn mari wide" onClick={() => still || goTo('#jelly')}>Pre-order to dare us<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 20V4m-7 7 7-7 7 7" /></svg></button><button className="lnk" onClick={() => onState?.('verify')}>I’ve already ordered</button></>}
@@ -65,12 +45,11 @@ export function Wall({ mine }) {
 export default function Dare() {
   const { s, d } = useStore(), ref = useRef()
   useGSAP(() => { if (calm) return
-    gsap.to('.mandala', { rotate: 160, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: 1 } })
     gsap.from('.d-title span', { scale: 0, rotate: -12, stagger: .12, duration: .9, ease: 'elastic.out(1,.5)', scrollTrigger: { trigger: '.d-title', start: 'top 80%' } })
     gsap.from('.note', { y: 120, rotate: 'random(-24,24)', opacity: 0, stagger: .07, duration: .8, ease: 'back.out(1.5)', clearProps: 'all', scrollTrigger: { trigger: '.wall', start: 'top 75%' } })
   }, { scope: ref })
-  return <section className="dare" id="dare" ref={ref}><Mandala />
-    <h2 className="d-title"><span lang="hi">हिम्मत है?</span><span>Dare the crew.</span></h2>
+  return <section className="dare" id="dare" ref={ref}>
+    <h2 className="d-title"><span lang="hi" data-t="हिम्मत है?">हिम्मत है?</span><span data-t="Dare the crew.">Dare the crew.</span></h2>
     <DarePanel state={s.dare} order={s.order} text={s.dareText} onState={v => d({ type: 'set', v: { dare: v } })} onText={v => d({ type: 'set', v: { dareText: v } })} />
     <Wall mine={s.dare === 'picked' && s.dareText} />
   </section>

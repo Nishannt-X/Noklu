@@ -31,14 +31,6 @@ export const Trim = ({ flip }) => (
     <rect width="100%" height="44" fill="url(#trim)" />
   </svg>)
 
-export const Mandala = () => (
-  <svg className="mandala" viewBox="-200 -200 400 400" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2">
-    {[[190, 24, 34], [150, 20, 32], [110, 16, 30], [70, 12, 26], [36, 8, 18]].map(([R, n, w], k) => <g key={k}>
-      {Array.from({ length: n }, (_, i) => <path key={i} transform={`rotate(${360 / n * i + (k % 2) * 180 / n})`} d={`M0 ${-R + 42}C${w} ${-R + 30} ${w * .5} ${-R + 8} 0 ${-R}C${-w * .5} ${-R + 8} ${-w} ${-R + 30} 0 ${-R + 42}M0 ${-R + 34}V${-R + 14}`} />)}
-      <circle r={R - 42 > 0 ? R - 42 : 6} />
-    </g>)}
-  </svg>)
-
 export const Barcode = () => <div className="barcode" aria-hidden="true" />
 export const Tick = () => <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 8.5 6.5 12.500 13.500 4" /></svg>
 export const Lock = () => <svg viewBox="0 0 60 70" aria-hidden="true"><path d="M15 32V20a15 15 0 0 1 30 0v12" fill="none" stroke="#2A0714" strokeWidth="13" /><path d="M15 32V20a15 15 0 0 1 30 0v12" fill="none" stroke="#FFF3DC" strokeWidth="6" /><rect x="4" y="29" width="52" height="38" rx="9" fill="#FFC21A" stroke="#2A0714" strokeWidth="4" /><circle cx="30" cy="44" r="5" fill="#2A0714" /><path d="M30 44v11" stroke="#2A0714" strokeWidth="5" strokeLinecap="round" /></svg>

@@ -3,7 +3,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { Buddy } from './Postbox.jsx'
-import { SCENES, Scene, pic } from './Scenes.jsx'
+import { SCENES, Scene, ink } from './Scenes.jsx'
 import { CITIES } from '../data/content.js'
 import { calm, fitLocal, goTo, honk, jiggle, localFont } from '../lib.js'
 
@@ -26,7 +26,7 @@ export default function Footer() {
     io.observe(ref.current); return () => { clearInterval(t); io.disconnect() }
   }, [])
   // have the next photo ready before it is due
-  useEffect(() => { if (!calm) new Image().src = pic(SCENES[(now + 1) % SCENES.length].id) }, [now])
+  useEffect(() => { if (!calm) new Image().src = ink(SCENES[(now + 1) % SCENES.length].id) }, [now])
   // she drives past the old place and the next one comes up over the horizon
   useGSAP(() => {
     if (calm || was == null) return

@@ -14,7 +14,7 @@ const POSE = {
   sent: { orange: [80, 196, -9], blue: [281, 194, 9], pink: [240, 48, 12], jaw: 0, cheeks: 1, chain: 0, sleep: .28, look: [8, -5], grip: 0 },
   picked: { orange: [54, 132, -15], blue: [306, 132, 15], pink: [230, 12, 10], jaw: 1, cheeks: 0, chain: 0, sleep: 0, look: [0, -8], grip: 0 },
 }
-const Buddy = ({ id, hand }) => (
+export const Buddy = ({ id, hand }) => (
   <g className={'bd bd-' + id}><g className="bd-in">
     <g className="bd-arms" fill="none" strokeLinecap="round"><path d="M-40-8Q-62-18-58-46M40-8Q62-18 58-46" stroke={INK} strokeWidth="13" /><path d="M-40-8Q-62-18-58-46M40-8Q62-18 58-46" stroke={hand} strokeWidth="6" />
       <g fill={hand} stroke={INK} strokeWidth="4"><circle cx="-58" cy="-51" r="10" /><circle cx="58" cy="-51" r="10" /></g></g>
